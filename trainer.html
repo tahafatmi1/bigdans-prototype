@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach — Big Dan's Fitness</title>
+<link rel="stylesheet" href="design-tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+.th{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--line)}
+.th:before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(-58deg,transparent 0 30px,var(--accent-soft) 30px 33px),radial-gradient(50% 70% at 75% 50%,var(--accent-soft),transparent)}
+.th .in{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end;min-height:min(720px,80svh)}
+.th h1{font-size:var(--fs-hero);line-height:.86}
+.th .por{align-self:end;justify-self:end;width:min(100%,560px);aspect-ratio:4/5;object-fit:cover;object-position:50% 10%;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+.q{font-family:var(--font-display);text-transform:uppercase;font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1.05;max-width:20ch;margin:20px 0;color:var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+.reelstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:12px;overflow-x:auto}
+.tl{position:relative;padding-left:28px;border-left:2px solid var(--line-strong)}
+.tl li{position:relative;padding:0 0 28px}
+.tl li:before{content:"";position:absolute;left:-36px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px var(--accent-soft)}
+.tl{--p:0}.tl:after{content:"";position:absolute;left:-2px;top:0;width:2px;height:calc(var(--p)*100%);background:var(--accent)}
+.ba{position:relative;aspect-ratio:4/3;border-radius:var(--r-card);overflow:hidden;border:1px dashed var(--line-strong);background:var(--surface-1);--x:50%;touch-action:none}
+.ba .s{position:absolute;inset:0;display:grid;place-content:center;font-weight:800;color:var(--muted);text-align:center;padding:16px}
+.ba .after{background:var(--accent-soft);clip-path:inset(0 0 0 var(--x))}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba .h{position:absolute;top:0;bottom:0;left:var(--x);width:3px;background:var(--accent);pointer-events:none}
+.book{border:1px dashed var(--accent-glow);border-radius:var(--r-card);padding:40px;text-align:center;background:var(--accent-soft)}
+@media(max-width:980px){.th .in,.two{grid-template-columns:minmax(0,1fr)}.reelstrip{grid-auto-columns:minmax(130px,45%)}.th .por{justify-self:center}}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script src="data.js"></script><script src="app.js"></script><script src="motion.js"></script>
+<script>
+const {D,$,$$,img,money,stars,prod,productCard,vm,addToCart,trainer}=App;
+const t=trainer(new URLSearchParams(location.search).get('t'))||D.trainers[0];
+App.initPage('Trainers');document.title=`Coach ${t.name} — Big Dan's Fitness`;
+const recs=t.rec.map(prod);const cls=D.classes.filter(c=>c.trainer===t.slug);
+$('#main').innerHTML=`
+<header class="th"><div class="wrap in"><div style="padding-block:56px"><nav class="muted" style="font-size:14px;margin-bottom:20px" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="trainers.html">Trainers</a> / ${t.name}</nav><span class="sample">Sample profile</span><h1 style="margin:14px 0"><span data-split>${t.name}</span></h1>
+ <div class="tags">${t.specs.map(s=>`<span class="tag" style="color:var(--text)">${s}</span>`).join('')}</div><p class="q">“${t.quote}”</p>
+ <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary" data-magnetic href="#book">Book a session</a><a class="btn" data-magnetic href="#stack">Shop ${t.name}'s stack</a></div></div>
+ <img class="por" data-parallax="30" src="${img(t.img)}" alt="Portrait of Coach ${t.name} (stand-in image)"></div></header>
+<div class="wrap section"><div class="two"><div>
+ <div class="sh"><div><span class="label">Intro</span><h2 style="font-size:var(--fs-h2)">Meet Coach ${t.name}</h2></div></div>
+ ${vm({label:`Coach ${t.name} intro — 60s, 16:9`,ratio:'16:9',poster:img(t.img),mode:'lightbox'})}
+ <p style="margin:24px 0;max-width:62ch;font-size:var(--fs-lg)">${t.bio}</p>
+ <h3 style="font-size:1.5rem;margin:28px 0 8px">Certifications</h3><ul style="display:grid;gap:6px">${t.certs.map(c=>`<li>✓ ${c}`).join('')}</ul></div>
+ <aside><div class="stat" style="margin-bottom:16px"><b>${t.years}</b><span>Years coaching <span class="sample">sample</span></span></div>
+  <div class="muted" style="margin:20px 0 10px;font-size:13px">Reels</div><div class="reelstrip">${[0,1,2].map(i=>vm({label:`Reel ${i+1} — 15s, 9:16`,ratio:'9:16',poster:img(D.reels[i]),mode:'lightbox'})).join('')}</div></aside></div></div>
+<section class="section" style="background:var(--surface-1);border-block:1px solid var(--line)"><div class="wrap two">
+ <div><div class="sh"><div><span class="label">Achievements</span><h2 style="font-size:var(--fs-h2)">The track record</h2></div></div>
+  <ul class="tl" id="tl">${['[[YEAR]] · [[ACHIEVEMENT]]','[[YEAR]] · [[ACHIEVEMENT]]','[[YEAR]] · [[ACHIEVEMENT]]'].map(x=>`<li><b>${x}</b><div class="muted">[[Short detail]]</div></li>`).join('')}</ul></div>
+ <div><div class="sh"><div><span class="label">Results</span><h2 style="font-size:var(--fs-h2)">Client transformations</h2></div></div>
+  <div class="ba" id="ba"><div class="s before">Before<br><small>client photo, consent on file</small></div><div class="s after">After<br><small>client photo, consent on file</small></div><div class="h"></div><input type="range" min="0" max="100" value="50" aria-label="Compare before and after"></div>
+  <p class="muted" style="font-size:13px;margin-top:10px">Results vary. Photos only with written client consent.</p></div></div></section>
+<section class="section" id="stack"><div class="wrap"><div class="sh"><div><span class="label">The stack</span><h2>${t.name}'s stack</h2></div><a class="link" href="shop.html">Shop all</a></div>
+ <div class="pgrid" style="grid-template-columns:repeat(3,1fr)">${recs.map(productCard).join('')}</div></div></section>
+<section class="section" style="padding-top:0"><div class="wrap"><div class="sh"><div><span class="label">Programs</span><h2>Classes ${t.name} runs</h2></div><a class="link" href="programs.html">Full schedule</a></div>
+ <div class="sched">${cls.length?cls.map(c=>`<div style="display:grid;grid-template-columns:120px 1fr auto;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)"><span class="display" style="font-size:1.6rem;color:var(--accent)">${c.day} ${c.time}</span><div><b>${c.title}</b><div class="muted" style="font-size:14px">${c.dur} min · ${c.level} · ${c.spots} spots</div></div><a class="btn btn-sm" href="programs.html">Reserve</a></div>`).join(''):'<p class="muted">No classes scheduled yet.</p>'}</div></div></section>
+<section class="section" id="book" style="padding-top:0"><div class="wrap"><div class="book"><h2 style="font-size:var(--fs-h2)">Book a session with ${t.name}</h2><p class="muted" style="margin:10px auto 22px;max-width:46ch">Booking tool embed goes here: Calendly, Mindbody, Glofox or a Shopify booking app (client's choice).</p><button class="btn btn-primary" onclick="App.toast('Booking embed placeholder')">Check availability</button></div></div></section>
+<section class="section" style="padding-top:0"><div class="wrap"><div class="sh"><div><span class="label">Reviews</span><h2 style="font-size:var(--fs-h2)">What clients say</h2></div></div>
+ <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px">${D.reviews.slice(0,2).map(r=>`<div class="card rcard"><span class="stars">${stars(r.stars)}</span><p>[[SAMPLE REVIEW]] Client review of Coach ${t.name} goes here.</p><span class="verified">✓ Verified client</span></div>`).join('')}</div></div></section>`;
+const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Person',name:t.name,jobTitle:'Coach',worksFor:{'@type':'Organization',name:"Big Dan's Fitness"}});document.head.appendChild(ld);
+/* before/after slider */
+const ba=$('#ba'),inp=$('input',ba);inp.oninput=()=>ba.style.setProperty('--x',inp.value+'%');
+/* timeline draws on scroll */
+const tl=$('#tl');new IntersectionObserver(es=>{if(es[0].isIntersecting){let v=0;const f=()=>{v=Math.min(1,v+(Motion.off()?1:.03));tl.style.setProperty('--p',v);if(v<1)requestAnimationFrame(f)};f()}}).observe(tl);
+Motion.init();
+</script></body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memberships — Big Dan's Fitness</title>
+<meta name="description" content="Gym memberships with classes and coaching. Pick monthly or annual.">
+<link rel="stylesheet" href="design-tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+.tog{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-pill);padding:4px;margin:24px 0 40px}
+.tog button{min-height:44px;padding:0 24px;border-radius:var(--r-pill);font-weight:800}
+.tog button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{padding:32px;display:flex;flex-direction:column;gap:14px;position:relative}
+.plan.hot{background:linear-gradient(180deg,var(--accent-soft),var(--surface-1) 40%);border-color:var(--accent);box-shadow:0 0 60px var(--accent-soft);transform:translateY(-12px)}
+.plan .p{font-family:var(--font-display);font-size:4.5rem;line-height:1}.plan .p small{font-family:var(--font-body);font-size:1rem;color:var(--muted)}
+.plan ul{display:grid;gap:10px;flex:1}.plan li:before{content:"✓ ";color:var(--accent);font-weight:800}
+.cmp{width:100%;border-collapse:collapse;min-width:640px}.cmp th,.cmp td{padding:16px;border-bottom:1px solid var(--line);text-align:center}.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp thead th{font-family:var(--font-display);font-size:1.4rem;text-transform:uppercase;font-weight:400}
+@media(max-width:900px){.plans{grid-template-columns:1fr}.plan.hot{transform:none}}
+</style>
+</head>
+<body>
+<main id="main"><div class="wrap section" style="padding-top:clamp(40px,6vw,88px)">
+ <div style="text-align:center"><span class="label">Memberships</span><h1 style="font-size:var(--fs-h1);margin:10px 0"><span data-split>Pick your plan</span></h1><p class="muted" style="max-width:48ch;margin:0 auto">No sign-up fee. Cancel any time. <span class="sample">Sample prices</span></p>
+ <div class="tog" role="group" aria-label="Billing period"><button id="bm" aria-pressed="true">Monthly</button><button id="by" aria-pressed="false">Annual <span class="badge" style="margin-left:6px">Save 20%</span></button></div></div>
+ <h2 class="sr">Plans</h2><div class="plans" id="plans"></div>
+ <section style="margin-top:96px"><div class="sh"><div><span class="label">Compare</span><h2>What's included</h2></div></div><div style="overflow:auto"><table class="cmp" id="cmp"></table></div></section>
+ <section style="margin-top:96px;max-width:860px"><div class="sh"><div><span class="label">FAQ</span><h2>Questions</h2></div></div><div class="acc" id="faq"></div></section>
+</div></main>
+<script src="data.js"></script><script src="app.js"></script><script src="motion.js"></script>
+<script>
+const {D,$,$$}=App;App.initPage('The Gym');
+let annual=false;const price=p=>annual?Math.round(p.m*.8):p.m;
+function plans(){$('#plans').innerHTML=D.plans.map(p=>`<article class="card plan ${p.hot?'hot':''}" data-reveal>${p.hot?'<span class="badge" style="align-self:flex-start">Most popular</span>':''}<h3 style="font-size:2rem">${p.name}</h3><p class="muted">${p.desc}</p><div class="p">$<span data-p="${price(p)}" data-from="${price(p)}">${price(p)}</span><small>/mo${annual?', billed yearly':''}</small></div><ul>${p.feat.map(f=>`<li>${f}`).join('')}</ul><a class="btn ${p.hot?'btn-primary':''}" data-magnetic href="programs.html">Join ${p.name}</a></article>`).join('');Motion.reveal()}
+function tween(){$$('[data-p]').forEach(el=>{const to=+el.dataset.p,from=+(el.dataset.prev||to);if(from===to||Motion.off()){el.textContent=to;return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/450);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
+function set(a){const prev=D.plans.map(p=>price(p));annual=a;$('#bm').setAttribute('aria-pressed',!a);$('#by').setAttribute('aria-pressed',a);
+  const old=prev;D.plans.forEach((p,i)=>p._prev=old[i]);plans();$$('[data-p]').forEach((el,i)=>{el.dataset.prev=D.plans[i]._prev;el.textContent=D.plans[i]._prev});tween()}
+$('#bm').onclick=()=>set(false);$('#by').onclick=()=>set(true);plans();
+const rows=[['Open gym access',1,1,1],['Locker room',1,1,1],['Intro session',1,1,1],['Unlimited classes',0,1,1],['Member pricing on supplements',0,1,1],['Coaching sessions','—','—','2 / month'],['Custom nutrition plan',0,0,1]];
+const c=v=>v===1?'<span style="color:var(--accent);font-weight:800" aria-label="Included">✓</span>':v===0?'<span class="muted" aria-label="Not included">–</span>':v;
+$('#cmp').innerHTML=`<thead><tr><th scope="col"><span class="sr">Feature</span></th>${D.plans.map(p=>`<th scope="col">${p.name}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th scope="row" style="font-weight:600">${r[0]}</th>${r.slice(1).map(v=>`<td>${c(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+$('#faq').innerHTML=[['Can I cancel any time?','Yes. [[CANCELLATION TERMS]]'],['Is there a joining fee?','No joining fee. [[CONFIRM WITH CLIENT]]'],['Can I try a session first?','Yes. Your first session is free. Book from the Programs page.'],['Do members get supplement pricing?','Pro and Elite members get member pricing in the store.']].map(f=>`<details><summary>${f[0]}</summary><div class="ans">${f[1]}</div></details>`).join('');
+Motion.init();
+</script></body></html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop supplements — Big Dan's Fitness</title>
+<meta name="description" content="Protein, pre-workout, creatine, BCAAs and mass gainers from Big Dan's Fitness.">
+<link rel="stylesheet" href="design-tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+.chero{position:relative;min-height:340px;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--line)}
+.chero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.chero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 8%,rgba(10,11,13,.6)),linear-gradient(0deg,var(--bg),transparent 60%)}
+.chero .ghost{position:absolute;right:-2%;top:6%;font-family:var(--font-display);font-size:clamp(8rem,22vw,22rem);line-height:.8;color:transparent;-webkit-text-stroke:2px var(--line-strong);z-index:-1;text-transform:uppercase}
+.trust{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px;font-weight:700;font-size:14px;color:var(--muted)}
+.trust span:before{content:"✓ ";color:var(--accent)}
+.bar-t{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.progress{height:4px;background:var(--surface-2);border-radius:9px;max-width:320px;margin:12px auto 0;overflow:hidden}.progress i{display:block;height:100%;background:var(--accent);transition:width .6s var(--ease-out)}
+.fgroup{padding:18px 0;border-bottom:1px solid var(--line)}
+.fgroup h4{font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:var(--track-label);color:var(--accent);margin-bottom:12px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.restricted{margin-top:96px;padding:32px;border:1px dashed var(--line-strong);border-radius:var(--r-card)}
+</style>
+</head>
+<body>
+<main id="main">
+<header class="chero"><img src="assets/img/collection-hero-shelf.webp" alt="" fetchpriority="high"><div class="ghost" aria-hidden="true">Shop</div>
+ <div class="wrap" style="padding-block:56px 40px;width:100%"><span class="label">The full range</span><h1 style="margin:10px 0 12px">Shop <span style="color:var(--accent)" id="h1-tail">supplements</span></h1>
+ <p class="muted" style="max-width:52ch">Every formula is lab-tested and backed by our money-back guarantee.</p>
+ <div class="trust"><span>Free US shipping over $75</span><span>30-day guarantee</span><span>Lab-tested batches</span></div></div></header>
+<div class="wrap section" style="padding-top:40px">
+  <div class="bar-t"><div class="pills" id="cat-pills" role="group" aria-label="Category"></div>
+   <div style="display:flex;gap:10px;align-items:center"><button class="btn btn-sm" id="open-f" aria-haspopup="dialog">Filters <span class="cart-count" id="f-n" style="display:none">0</span></button>
+   <label class="sr" for="sort">Sort by</label><select class="input" id="sort" style="min-height:44px;width:auto;padding-inline:18px"><option value="feat">Featured</option><option value="pa">Price: low to high</option><option value="pd">Price: high to low</option><option value="rt">Top rated</option></select></div></div>
+  <p class="muted" id="count" aria-live="polite" style="margin-bottom:20px"></p>
+  <h2 class="sr">Products</h2><div class="pgrid" id="grid"></div>
+  <div style="text-align:center;margin-top:48px"><p class="muted" id="showing"></p><div class="progress"><i id="prog"></i></div><button class="btn" id="more" style="margin-top:20px">Load more</button></div>
+
+  <section class="restricted" aria-labelledby="rs-t"><div class="sh" style="margin-bottom:20px"><div><span class="label">Adults only</span><h2 id="rs-t" style="font-size:var(--fs-h3)">Advanced stacks (21+)</h2></div>
+   <button class="btn" id="rs-toggle" aria-expanded="false">Show 21+ products</button></div>
+   <p class="muted" style="max-width:64ch">Restricted products. You must confirm you are 21 or older to view them. This section can be hidden with one theme setting.</p><div class="pgrid" id="rs-grid" style="margin-top:24px" hidden></div></section>
+</div></main>
+<aside class="drawer left" id="filter-drawer" inert role="dialog" aria-modal="true" aria-label="Filters"><header><b class="display" style="font-size:1.8rem">Filters</b><button class="btn btn-icon" data-close aria-label="Close filters">✕</button></header>
+ <div class="scroll" id="f-body"></div><footer><button class="btn btn-primary" id="f-apply">Show results</button><button class="btn btn-ghost" id="f-clear">Clear all</button></footer></aside>
+<script src="data.js"></script><script src="app.js"></script><script src="motion.js"></script>
+<script>
+const {D,$,$$,money,productCard,openDrawer,closeAll}=App;
+App.initPage('Shop');
+const qs=new URLSearchParams(location.search);
+const PAGE=4,PROMO_EVERY=4;   /* theme: page size = section setting; promo tile every 8 products in production */
+const S={cat:qs.get('cat')||'',goal:qs.get('goal')||'',brand:[],price:0,flavor:[],sort:'feat',shown:PAGE};
+const live=D.products.filter(p=>!p.restricted);
+const brands=[...new Set(live.map(p=>p.brand))],flavors=[...new Set(live.flatMap(p=>p.flavors))].sort();
+function list(){let r=live.filter(p=>(!S.cat||p.cat===S.cat)&&(!S.goal||p.goals.includes(S.goal))&&(!S.brand.length||S.brand.includes(p.brand))&&(!S.price||p.price<=S.price)&&(!S.flavor.length||p.flavors.some(f=>S.flavor.includes(f))));
+  const so={pa:(a,b)=>a.price-b.price,pd:(a,b)=>b.price-a.price,rt:(a,b)=>b.rating-a.rating,feat:(a,b)=>a.id-b.id}[S.sort];return r.sort(so)}
+const promo=`<div class="promo-tile" data-reveal><img src="assets/img/tub-creatine.webp" alt=""><h3>Build your stack</h3><p>Pick three products and save [[X]]%.</p><a class="btn" href="product.html?p=whey-protein-isolate">Start building</a></div>`;
+function cardsHTML(r){let h='';r.slice(0,S.shown).forEach((p,i)=>{if(i&&i%PROMO_EVERY===0)h+=promo;h+=productCard(p)});return h}
+function render(animate){
+  const r=list(),g=$('#grid');
+  const before=animate?new Map($$('#grid .pcard').map(c=>[c.dataset.slug,c.getBoundingClientRect()])):null;
+  const apply=()=>{g.innerHTML=r.length?cardsHTML(r):`<div class="empty" style="grid-column:1/-1"><p class="display" style="font-size:2rem;color:var(--text)">No products match</p><p style="margin:10px 0 20px">Try removing a filter.</p><button class="btn btn-primary" id="e-clear">Clear filters</button></div>`;
+    const sh=Math.min(S.shown,r.length);$('#count').textContent=`${r.length} product${r.length==1?'':'s'}`;$('#showing').textContent=r.length?`Showing ${sh} of ${r.length}`:'';$('#prog').style.width=r.length?sh/r.length*100+'%':'0';$('#more').hidden=sh>=r.length;
+    $$('#cat-pills .pill').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c||'')===S.cat));
+    const n=S.brand.length+S.flavor.length+(S.price?1:0)+(S.goal?1:0);const fn=$('#f-n');fn.textContent=n;fn.style.display=n?'':'none';
+    $('#h1-tail').textContent=S.cat?S.cat.toLowerCase():(S.goal?D.goals.find(x=>x.id===S.goal).name.toLowerCase():'supplements');
+    Motion.reveal();
+    if(before&&!Motion.off()){$$('#grid .pcard').forEach(c=>{const o=before.get(c.dataset.slug);if(!o)return c.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});const n=c.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;if(dx||dy)c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})})}};
+  if(animate&&document.startViewTransition&&!Motion.off()&&false)document.startViewTransition(apply);else apply();
+}
+function ajax(){const g=$('#grid');if(!Motion.off()){g.innerHTML=Array(4).fill('<div class="skel" aria-hidden="true"></div>').join('');setTimeout(()=>render(false),380)}else render(false)}
+/* pills */
+$('#cat-pills').innerHTML=`<button class="pill" data-c="">All</button>`+D.categories.map(c=>`<button class="pill" data-c="${c}">${c}</button>`).join('');
+$('#cat-pills').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;S.cat=b.dataset.c;S.shown=PAGE;render(true)};
+$('#sort').onchange=e=>{S.sort=e.target.value;render(true)};
+$('#more').onclick=()=>{S.shown+=PAGE;render(true)};
+document.addEventListener('click',e=>{if(e.target.id==='e-clear'){clearAll()}});
+/* filter drawer */
+$('#f-body').innerHTML=`<div class="fgroup"><h4>Goal</h4>${D.goals.map(g=>`<label class="check"><input type="radio" name="goal" value="${g.id}" ${S.goal===g.id?'checked':''}> ${g.name}</label>`).join('')}<label class="check"><input type="radio" name="goal" value="" ${!S.goal?'checked':''}> Any goal</label></div>
+<div class="fgroup"><h4>Brand</h4>${brands.map(b=>`<label class="check"><input type="checkbox" name="brand" value="${b}"> ${b}</label>`).join('')}</div>
+<div class="fgroup"><h4>Max price: <span id="pv">any</span></h4><input type="range" id="price" min="0" max="70" step="5" value="0" style="width:100%;accent-color:var(--accent)" aria-label="Maximum price"></div>
+<div class="fgroup"><h4>Flavor</h4>${flavors.map(f=>`<label class="check"><input type="checkbox" name="flavor" value="${f}"> ${f}</label>`).join('')}</div>`;
+$('#price').oninput=e=>$('#pv').textContent=+e.target.value?'$'+e.target.value:'any';
+$('#open-f').onclick=()=>openDrawer('filter');
+function clearAll(){Object.assign(S,{cat:'',goal:'',brand:[],price:0,flavor:[],shown:PAGE});$$('#f-body input').forEach(i=>{if(i.type==='checkbox')i.checked=false;if(i.type==='radio')i.checked=i.value==='';});$('#price').value=0;$('#pv').textContent='any';ajax()}
+$('#f-clear').onclick=clearAll;
+$('#f-apply').onclick=()=>{S.goal=($('input[name=goal]:checked')||{}).value||'';S.brand=$$('input[name=brand]:checked').map(i=>i.value);S.flavor=$$('input[name=flavor]:checked').map(i=>i.value);S.price=+$('#price').value;S.shown=PAGE;closeAll();ajax()};
+/* restricted section */
+let rsOn=false;
+function rsDraw(){$('#rs-grid').hidden=!rsOn;$('#rs-toggle').textContent=rsOn?'Hide 21+ products':'Show 21+ products';$('#rs-toggle').setAttribute('aria-expanded',rsOn);if(rsOn){$('#rs-grid').innerHTML=D.products.filter(p=>p.restricted).map(productCard).join('');Motion.reveal()}}
+$('#rs-toggle').onclick=()=>{if(rsOn){rsOn=false;rsDraw();return}if(!App.store.get('bd-age21',false)){document.getElementById('age-modal').classList.add('on');document.getElementById('age-modal')._cb=()=>{rsOn=true;rsDraw()};document.getElementById('age-yes').focus()}else{rsOn=true;rsDraw()}};
+render(false);Motion.init();
+</script>
+</body></html>

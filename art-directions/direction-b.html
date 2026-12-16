@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction B — Forged | Big Dan's Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080A;--s1:#121215;--s2:#1a1a1f;--line:rgba(255,255,255,.1);--tx:#F4F2EE;--mut:#A29E98;--acc:#FF3B30;--r:4px;--disp:'Big Shoulders Display',Impact,sans-serif;--body:'Barlow',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--body);line-height:1.5;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ann{background:var(--acc);color:#fff;font-weight:700;font-size:13px;text-align:center;height:36px;display:grid;place-items:center;overflow:hidden;letter-spacing:.04em}
+.ann span{grid-area:1/1;opacity:0;animation:rot 12s infinite}
+.ann span:nth-child(2){animation-delay:4s}.ann span:nth-child(3){animation-delay:8s}
+@keyframes rot{0%,3%{opacity:0;transform:translateY(8px)}6%,30%{opacity:1;transform:none}33%,100%{opacity:0}}
+nav{display:flex;align-items:center;gap:32px;padding:18px max(24px,4vw);position:absolute;top:36px;left:0;right:0;z-index:20}
+.logo{font-family:var(--disp);font-weight:900;font-size:28px;letter-spacing:.03em;text-transform:uppercase}
+.logo b{color:var(--acc)}
+nav ul{display:flex;gap:30px;list-style:none;margin:0 auto;padding:0;font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+nav ul a{padding:12px 0;display:inline-block;border-bottom:2px solid transparent}nav ul a:hover{border-color:var(--acc)}
+.tools{display:flex;gap:8px}
+.ic{min-width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);font-size:13px;font-weight:700;padding:0 14px;text-transform:uppercase;letter-spacing:.05em;background:rgba(0,0,0,.5)}
+.hero{position:relative;min-height:min(940px,100svh);padding:150px max(24px,4vw) 110px;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(50% 60% at 70% 45%,rgba(255,59,48,.28),transparent 70%)}
+.slab{position:absolute;z-index:-2;top:-5%;right:8%;width:34%;height:120%;background:linear-gradient(180deg,#7a100c,#c2231a);transform:skewX(-18deg);opacity:.95}
+.slab2{position:absolute;z-index:-2;top:-5%;right:2%;width:6%;height:120%;background:#fff;transform:skewX(-18deg);opacity:.9}
+h1{font-family:var(--disp);font-weight:900;text-transform:uppercase;line-height:.82;font-size:clamp(80px,12vw,210px);letter-spacing:-.01em}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.03em}
+h1 .split{background:linear-gradient(100deg,var(--tx) 0 50%,var(--acc) 50% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+h1 .ln span{display:block;transform:translateY(104%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+h1 .ln:nth-child(2) span{animation-delay:.12s}h1 .ln:nth-child(3) span{animation-delay:.24s}
+@keyframes up{to{transform:none}}
+.sub{max-width:44ch;color:var(--mut);font-size:clamp(17px,1.3vw,20px);margin:26px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:56px;padding:0 32px;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;border:2px solid var(--tx);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));transition:background .2s,color .2s}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p:hover{background:#fff;color:var(--acc);border-color:#fff}
+.btn.g:hover{background:var(--tx);color:#000}
+.stage{position:relative;height:min(780px,80svh)}
+.ath{position:absolute;left:50%;bottom:-6%;height:112%;transform:translateX(-50%);aspect-ratio:4/5;object-fit:cover;-webkit-mask-image:radial-gradient(closest-side at 50% 45%,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side at 50% 45%,#000 55%,transparent 100%);filter:hue-rotate(-92deg) saturate(1.1) brightness(1.25) contrast(1.1)}
+.card{position:absolute;background:rgba(18,18,21,.55);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-left:3px solid var(--acc);padding:16px 22px;min-width:190px}
+.card b{display:block;font-family:var(--disp);font-weight:900;font-size:56px;line-height:1}
+.card span{font-size:14px;color:var(--mut)}
+.c1{left:-2%;top:22%}.c2{right:-2%;bottom:18%}
+.cue{position:absolute;left:max(24px,4vw);bottom:44px;font-weight:600;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.14em;display:flex;gap:12px;align-items:center}
+.cue:before{content:"";width:2px;height:44px;background:linear-gradient(var(--acc),transparent)}
+.rib{position:relative;height:210px;overflow:hidden;background:var(--bg)}
+.rib div{position:absolute;left:-5%;width:110%;white-space:nowrap;font-family:var(--disp);font-weight:900;font-size:34px;text-transform:uppercase;padding:12px 0}
+.rib .r1{background:var(--acc);color:#fff;transform:rotate(-3deg);top:56px;z-index:2}
+.rib .r2{background:#222226;color:#6c6a66;transform:rotate(2.4deg);top:84px}
+.rib p{display:inline-block;animation:mq 26s linear infinite}
+.rib .r2 p{animation-direction:reverse}
+.rib span{margin:0 26px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--s1);border-block:1px solid var(--line)}
+.stats div{padding:32px max(20px,3vw);border-right:1px solid var(--line)}.stats div:last-child{border:0}
+.stats b{display:block;font-family:var(--disp);font-weight:900;font-size:clamp(44px,4.6vw,72px);line-height:1}
+.stats b em{font-style:normal;color:var(--acc)}
+.stats span{color:var(--mut);font-size:15px}
+.ph{font-size:12px;color:var(--mut);border:1px dashed var(--line);padding:2px 8px;margin-left:6px;font-family:var(--body);font-weight:500}
+.note{padding:40px max(24px,4vw);color:var(--mut);font-size:14px;max-width:70ch}
+@media(max-width:860px){nav ul{display:none}.hero{grid-template-columns:1fr;padding-top:130px}.stage{height:520px}.slab{width:50%;right:-10%}.stats{grid-template-columns:1fr 1fr}.stats div{border-bottom:1px solid var(--line)}.c1{left:0}.c2{right:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}h1 .ln span{transform:none}.ann span:not(:first-child){display:none}.ann span{opacity:1}}
+</style>
+</head>
+<body>
+<div class="ann" role="region" aria-label="Announcements"><span>Free US shipping on orders over $[[THRESHOLD]]</span><span>[[GUARANTEE]]-day money-back guarantee</span><span>[[CURRENT PROMO]]</span></div>
+<nav aria-label="Main">
+  <a class="logo" href="#">Big Dan's <b>Fitness</b></a>
+  <ul><li><a href="#">Shop</a></li><li><a href="#">The Gym</a></li><li><a href="#">Trainers</a></li><li><a href="#">Programs</a></li><li><a href="#">Knowledge</a></li><li><a href="#">About</a></li></ul>
+  <div class="tools"><a class="ic" href="#">Search</a><a class="ic" href="#">Account</a><a class="ic" href="#">Cart 0</a></div>
+</nav>
+<header class="hero">
+  <div class="slab" aria-hidden="true"></div><div class="slab2" aria-hidden="true"></div>
+  <div>
+    <h1 aria-label="Lift strong. Live strong."><span class="ln" aria-hidden="true"><span>Lift</span></span><span class="ln" aria-hidden="true"><span class="split">Strong.</span></span></h1>
+    <p class="sub">Real supplements, a real gym, coaches who lift beside you. All under one roof.</p>
+    <div class="cta"><a class="btn p" href="#">Shop supplements</a><a class="btn g" href="#">Train with us</a></div>
+  </div>
+  <div class="stage">
+    <img class="ath" src="../assets/img/hero-athlete-male-v2.webp" alt="Stand-in athlete gripping a barbell">
+    <div class="card c1"><b>4.67★</b><span>Store rating</span></div>
+    <div class="card c2"><b>622</b><span>Customer reviews</span></div>
+  </div>
+  <a class="cue" href="#stats">Scroll down</a>
+</header>
+<div class="rib" aria-hidden="true">
+  <div class="r2"><p>Protein <span>✦</span> Creatine <span>✦</span> Pre-workout <span>✦</span> BCAAs <span>✦</span> Mass gainers <span>✦</span> Protein <span>✦</span> Creatine <span>✦</span> Pre-workout <span>✦</span> BCAAs <span>✦</span> Mass gainers <span>✦</span></p></div>
+  <div class="r1"><p>Deadlift <span>✦</span> Squat <span>✦</span> Press <span>✦</span> Row <span>✦</span> Conditioning <span>✦</span> Deadlift <span>✦</span> Squat <span>✦</span> Press <span>✦</span> Row <span>✦</span> Conditioning <span>✦</span></p></div>
+</div>
+<section class="stats" id="stats" aria-label="Store facts">
+  <div><b><em>4.67</em>★</b><span>Store rating</span></div>
+  <div><b>622</b><span>Customer reviews</span></div>
+  <div><b>[[N]]<small class="ph">placeholder</small></b><span>Gym members</span></div>
+  <div><b>[[N]]<small class="ph">placeholder</small></b><span>Coaches on the floor</span></div>
+</section>
+<p class="note">Direction B mock. The athlete is an AI stand-in recoloured red with a CSS hue shift for this preview (real red-palette art would be regenerated). Stats: 4.67 / 622 are real; the rest are marked placeholders.</p>
+</body></html>

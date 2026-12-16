@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meet the coaches — Big Dan's Fitness</title>
+<meta name="description" content="Coaches in strength, hypertrophy, fat loss, women's training, contest prep and nutrition.">
+<link rel="stylesheet" href="design-tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+.thero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(40px,6vw,96px)}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.tgrid .item{display:flex;flex-direction:column;gap:12px}
+.tgrid .item .tcard{aspect-ratio:4/5}
+.tgrid .acts{display:flex;gap:10px}
+@media(max-width:1100px){.tgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:800px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tgrid .acts{flex-direction:column}.thero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="main"><div class="wrap">
+ <section class="thero"><div><span class="label">The team</span><h1 style="margin:10px 0 18px;font-size:var(--fs-hero);line-height:.9"><span data-split>Meet the coaches</span></h1><p class="muted" style="max-width:46ch;font-size:var(--fs-lg)">Real lifters with real credentials. Pick the coach who fits your goal, then shop the products they use.</p></div>
+ <div id="team-vid"></div></section>
+ <div class="pills" id="spec-pills" role="group" aria-label="Filter by specialty" style="margin-bottom:32px"></div>
+ <h2 class="sr">Coaches</h2><div class="tgrid" id="tg"></div>
+ <p class="muted" style="margin-top:32px;font-size:13px">Trainer portraits, names and bios are stand-ins until the client supplies real, consented photos.</p>
+</div></main>
+<script src="data.js"></script><script src="app.js"></script><script src="motion.js"></script>
+<script>
+const {D,$,$$,img,trainerCard,vm}=App;App.initPage('Trainers');
+$('#team-vid').innerHTML=vm({label:'Team video — 45s, 16:9',ratio:'16:9',poster:img('gym-interior-wide'),mode:'lightbox'});
+let spec='';
+$('#spec-pills').innerHTML=`<button class="pill" data-s="">All</button>`+D.specialties.map(s=>`<button class="pill" data-s="${s}">${s}</button>`).join('');
+function draw(animate){const before=new Map($$('#tg .item').map(c=>[c.dataset.t,c.getBoundingClientRect()]));
+  $('#tg').innerHTML=D.trainers.filter(t=>!spec||t.specs.includes(spec)).map(t=>`<div class="item" data-t="${t.slug}">${trainerCard(t)}<div class="acts"><a class="btn btn-sm btn-primary" style="flex:1" href="trainer.html?t=${t.slug}">View profile</a><a class="btn btn-sm" href="trainer.html?t=${t.slug}#book">Book</a></div></div>`).join('');
+  $$('#spec-pills .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===spec));
+  if(animate&&!Motion.off())$$('#tg .item').forEach(c=>{const o=before.get(c.dataset.t);if(!o)return c.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});const n=c.getBoundingClientRect();c.animate([{transform:`translate(${o.left-n.left}px,${o.top-n.top}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+$('#spec-pills').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;spec=b.dataset.s;draw(true)};
+draw(false);Motion.init();
+</script></body></html>

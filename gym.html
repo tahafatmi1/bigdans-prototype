@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Gym — Big Dan's Fitness</title>
+<meta name="description" content="Free weights, racks and coaches on the floor. Book a free session.">
+<link rel="stylesheet" href="design-tokens.css"><link rel="stylesheet" href="components.css">
+<style>
+.ghero{position:relative;min-height:min(760px,85svh);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.ghero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.ghero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg),transparent 60%),linear-gradient(90deg,rgba(10,11,13,.85),transparent 70%)}
+.amen{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.amen .a{padding:24px;display:grid;gap:10px}
+.amen svg{width:34px;height:34px;color:var(--accent)}
+.gal3{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:240px;gap:12px}
+.gal3 button{position:relative;overflow:hidden;border-radius:var(--r-card);border:1px solid var(--line);padding:0}
+.gal3 button:first-child{grid-row:span 2}
+.gal3 img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease-out)}.gal3 button:hover img{transform:scale(1.06)}
+.map{aspect-ratio:16/10;border-radius:var(--r-card);border:1px dashed var(--line-strong);display:grid;place-content:center;text-align:center;color:var(--muted);background:repeating-linear-gradient(-58deg,transparent 0 26px,var(--accent-soft) 26px 28px)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:32px}
+@media(max-width:980px){.amen{grid-template-columns:1fr 1fr}.gal3{grid-template-columns:1fr 1fr;grid-auto-rows:180px}.gal3 button:first-child{grid-row:auto;grid-column:span 2}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="main">
+<header class="ghero"><img src="assets/img/gym-interior-wide.webp" alt="" fetchpriority="high"><div class="wrap" style="padding-block:64px;width:100%"><span class="label">The gym</span><h1 style="font-size:var(--fs-hero);line-height:.88;margin:10px 0 18px"><span data-split>Train where you shop</span></h1><p class="muted" style="max-width:46ch;font-size:var(--fs-lg);margin-bottom:28px">Free weights, racks and coaches on the floor. Walk in, train, then pick up what you need on the way out.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary" data-magnetic href="#visit">Book a free session</a><a class="btn" data-magnetic href="memberships.html">See memberships</a></div></div></header>
+<section class="section"><div class="wrap"><div class="sh"><div><span class="label">Tour</span><h2>Take a look inside</h2></div></div><div id="tour"></div></div></section>
+<section class="section" style="background:var(--surface-1);border-block:1px solid var(--line)"><div class="wrap"><div class="sh"><div><span class="label">What's inside</span><h2>Everything for heavy work</h2></div></div><div class="amen" id="amen"></div></div></section>
+<section class="section"><div class="wrap"><div class="sh"><div><span class="label">Gallery</span><h2>Around the floor</h2></div></div><div class="gal3" id="gal3"></div><p class="muted" style="font-size:13px;margin-top:10px">Stand-in images until the client supplies gym photography.</p></div></section>
+<section class="section" id="visit" style="padding-top:0"><div class="wrap two"><div><div class="sh"><div><span class="label">Visit</span><h2>Find us</h2></div></div>
+ <p style="font-size:var(--fs-lg);margin-bottom:16px"><b>[[GYM ADDRESS]]</b><br><span class="muted">${'' }Phone <a href="tel:2088168396" style="border-bottom:2px solid var(--accent)">(208) 816-8396</a></span></p>
+ <table style="margin:20px 0"><tbody id="hrs"></tbody></table><p class="muted" style="font-size:13px">Hours come from the gym_location metaobject.</p><a class="btn btn-primary" data-magnetic href="programs.html" style="margin-top:16px">Book a free session</a></div>
+ <div class="map" role="img" aria-label="Map placeholder"><div>Map embed<br><small>(gym_location metaobject: map embed)</small></div></div></div></section>
+</main>
+<script src="data.js"></script><script src="app.js"></script><script src="motion.js"></script>
+<script>
+const {D,$,img,vm}=App;App.initPage('The Gym');
+const I={rack:'<path d="M3 4v16M21 4v16M3 8h18M3 16h18"/>',dumb:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',coach:'<circle cx="12" cy="7" r="4"/><path d="M4 21c1-6 15-6 16 0"/>',shower:'<path d="M5 12a7 7 0 0114 0zM8 16v3M12 16v4M16 16v3"/>',park:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 17V8h3a3 3 0 010 6h-3"/>',supp:'<path d="M7 3h10v4H7zM6 7h12v14H6z"/>',cardio:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',recov:'<path d="M12 3c4 4 6 7 6 10a6 6 0 01-12 0c0-3 2-6 6-10z"/>'};
+const am=[['rack','Power racks','[[NUMBER]] racks and platforms'],['dumb','Free weights','Dumbbells up to [[WEIGHT]] lb'],['coach','Coaches on the floor','Ask for form checks'],['supp','Supplement store','Buy before you leave'],['cardio','Conditioning area','Sleds, bikes and rowers'],['recov','Recovery zone','Stretching and mobility'],['shower','Locker rooms','Showers and lockers'],['park','Parking','[[PARKING DETAILS]]']];
+$('#amen').innerHTML=am.map(a=>`<div class="card a" data-reveal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[a[0]]}</svg><b style="font-size:1.1rem">${a[1]}</b><span class="muted" style="font-size:14px">${a[2]}</span></div>`).join('');
+$('#tour').innerHTML=vm({label:'Store tour — 15s, real footage',ratio:'16:9',poster:'assets/video/store-tour-poster.jpg',src:'assets/video/store-tour.mp4',mode:'lightbox'});
+const g=['gym-interior-wide','collection-hero-shelf','reel-coach-squat-rack','goal-strength-power','goal-build-muscle'];
+$('#gal3').innerHTML=g.map((s,i)=>`<button data-lb="${s}" aria-label="Open photo ${i+1}" data-cursor="VIEW"><img src="${img(s)}" alt="Gym photo ${i+1} (stand-in)" loading="lazy"></button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;let m=$('#lb');if(!m){document.body.insertAdjacentHTML('beforeend','<div class="modal" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><div class="box" style="padding:12px;width:min(1000px,100%)"><button class="btn btn-icon" style="position:absolute;right:16px;top:16px" data-x aria-label="Close photo">✕</button><img id="lb-i" style="width:100%;border-radius:12px" alt=""></div></div>');m=$('#lb');m.onclick=ev=>{if(ev.target===m||ev.target.closest('[data-x]'))m.classList.remove('on')};addEventListener('keydown',ev=>{if(ev.key==='Escape')m.classList.remove('on')})}
+ $('#lb-i').src=img(b.dataset.lb);m.classList.add('on');$('[data-x]',m).focus()});
+$('#hrs').innerHTML=D.store.hours.map(h=>`<tr><td style="padding:6px 28px 6px 0;font-weight:800">${h[0]}</td><td class="muted">${h[1]}</td></tr>`).join('');
+Motion.init();
+</script></body></html>

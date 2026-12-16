@@ -3,7 +3,8 @@
 (function(){
 const D=window.BD, $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const money=n=>'$'+n.toFixed(2);
-const img=n=>`assets/img/${n}.webp`;
+const RED=new Set(["article-protein-powder", "article-sleep-recovery", "article-training-log", "collection-hero-shelf", "goal-build-muscle", "goal-cut-shred", "goal-recovery", "goal-strength-power", "goal-womens", "gym-interior-wide", "hero-athlete-female", "hero-athlete-male-v2", "reel-coach-squat-rack", "reel-curls-mirror", "reel-scoop-tub", "reel-shake-mixing", "trainer-contest-prep-m", "trainer-fatloss-coach-f", "trainer-hypertrophy-m-alt", "trainer-nutrition-m", "trainer-powerlifting-m", "trainer-strength-coach-m", "trainer-womens-strength-f", "tub-bcaa", "tub-creatine", "tub-mass-gainer", "tub-pre-workout", "tub-whey-isolate"]);
+const img=n=>`assets/img/${prefs.palette==='red'&&RED.has(n)?'red/':''}${n}.webp`;
 const stars=r=>'★★★★★'.slice(0,Math.round(r))+'☆☆☆☆☆'.slice(0,5-Math.round(r));
 const prod=s=>D.products.find(p=>p.slug===s);
 const trainer=s=>D.trainers.find(t=>t.slug===s);
@@ -121,7 +122,7 @@ function shell(page){
     <div class="giant" aria-hidden="true">Big Dan's</div></div></footer>`);
   /* wire */
   $('#pal').value=prefs.palette;$('#anim').checked=prefs.anim;
-  $('#pal').onchange=e=>{prefs.palette=e.target.value;store.set('bd-prefs',prefs);applyPrefs()};
+  $('#pal').onchange=e=>{prefs.palette=e.target.value;store.set('bd-prefs',prefs);const u=new URL(location.href);u.searchParams.delete('palette');location.replace(u)};
   $('#anim').onchange=e=>{prefs.anim=e.target.checked;store.set('bd-prefs',prefs);applyPrefs()};
   $('#cart-btn').onclick=()=>openDrawer('cart');
   $('#burger').onclick=()=>openDrawer('menu');
@@ -154,7 +155,7 @@ function shell(page){
   /* restricted-page gate */
   if(document.body.dataset.restricted&&!store.get('bd-age21',false))ageGate(()=>{});
 }
-function initPage(page){shell(page);document.body.classList.add('grain')}
+function initPage(page){if(prefs.palette==='red')document.querySelectorAll('img[src*="assets/img/"]').forEach(im=>{const n=(im.getAttribute('src').match(/assets\/img\/([a-z0-9-]+)\.webp$/)||[])[1];if(n&&RED.has(n))im.src=img(n)});shell(page);document.body.classList.add('grain')}
 
 /* keep keyboard + screen-reader focus inside an open drawer or modal */
 (function(){const bg=()=>[...document.querySelectorAll('main,.hdr,.ftr,.ann,.proto,.skip')];
